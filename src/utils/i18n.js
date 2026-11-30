@@ -1,0 +1,33 @@
+import { computed } from 'vue'
+import { monitor } from '../composables/useMonitor.js'
+import en from '../locales/en.json'
+import zh from '../locales/zh.json'
+import zhTW from '../locales/zh-TW.json'
+import ja from '../locales/ja.json'
+import id from '../locales/id.json'
+import fr from '../locales/fr.json'
+import es from '../locales/es.json'
+
+const locales = { en, zh, 'zh-TW': zhTW, ja, id, fr, es }
+const additions = {
+  en: { overview: 'Overview', serverMonitoring: 'Server monitoring', serverOverview: 'Server overview', searchServers: 'Search servers', loadingServers: 'Loading servers…', noMatches: 'No servers found', server: 'Server', cores: 'cores', detailTitle: 'Server details', timeRange: 'Time range', performance: 'Performance', read: 'Read', write: 'Write', connectivity: 'Connectivity', system: 'System information', processor: 'Processor', usage: 'Usage', mins: 'min', hrs: 'h', connecting: 'Connecting', paused: 'Paused', disconnected: 'Disconnected', resumeLive: 'Resume live', securityVerification: 'Security verification', notNow: 'Not now', themeSettings: 'Theme settings', cardDensity: 'Card density', comfortable: 'Comfortable', compact: 'Compact', accentColor: 'Accent color', blue: 'Blue', teal: 'Teal', indigo: 'Indigo', loadingServer: 'Loading server…', timeout: 'Timeout' },
+  zh: { overview: '概览', serverMonitoring: '服务器监控', serverOverview: '服务器概览', searchServers: '搜索服务器', loadingServers: '正在加载服务器…', noMatches: '没有找到服务器', server: '服务器', cores: '核心', detailTitle: '服务器详情', timeRange: '时间范围', performance: '性能指标', read: '读取', write: '写入', connectivity: '网络探测', system: '系统信息', processor: '处理器', usage: '使用率', mins: '分钟', hrs: '小时', connecting: '连接中', paused: '已暂停', disconnected: '已断开', resumeLive: '继续实时连接', securityVerification: '安全验证', notNow: '暂不继续', themeSettings: '主题设置', cardDensity: '卡片密度', comfortable: '标准', compact: '紧凑', accentColor: '强调色', blue: '蓝色', teal: '青色', indigo: '靛色', loadingServer: '正在加载服务器…' },
+  'zh-TW': { overview: '總覽', serverMonitoring: '伺服器監控', serverOverview: '伺服器總覽', searchServers: '搜尋伺服器', loadingServers: '正在載入伺服器…', noMatches: '找不到伺服器', server: '伺服器', cores: '核心', detailTitle: '伺服器詳情', timeRange: '時間範圍', performance: '效能指標', read: '讀取', write: '寫入', connectivity: '網路探測', system: '系統資訊', processor: '處理器', usage: '使用率', mins: '分鐘', hrs: '小時', connecting: '連線中', paused: '已暫停', disconnected: '已斷線', resumeLive: '繼續即時連線', securityVerification: '安全驗證', notNow: '暫不繼續', themeSettings: '主題設定', cardDensity: '卡片密度', comfortable: '標準', compact: '緊湊', accentColor: '強調色', blue: '藍色', teal: '青色', indigo: '靛色', loadingServer: '正在載入伺服器…' },
+  ja: { overview: '概要', serverMonitoring: 'サーバー監視', serverOverview: 'サーバー概要', searchServers: 'サーバーを検索', loadingServers: 'サーバーを読み込み中…', noMatches: 'サーバーが見つかりません', server: 'サーバー', cores: 'コア', detailTitle: 'サーバー詳細', timeRange: '期間', performance: 'パフォーマンス', read: '読み取り', write: '書き込み', connectivity: '接続状況', system: 'システム情報', processor: 'プロセッサ', usage: '使用率', mins: '分', hrs: '時間', connecting: '接続中', paused: '一時停止', disconnected: '切断', resumeLive: 'リアルタイム接続を再開', securityVerification: 'セキュリティ認証', notNow: '今はしない', themeSettings: 'テーマ設定', cardDensity: 'カードの密度', comfortable: '標準', compact: 'コンパクト', accentColor: 'アクセントカラー', blue: '青', teal: '青緑', indigo: '藍色', loadingServer: 'サーバーを読み込み中…' },
+  id: { overview: 'Ikhtisar', serverMonitoring: 'Pemantauan server', serverOverview: 'Ikhtisar server', searchServers: 'Cari server', loadingServers: 'Memuat server…', noMatches: 'Server tidak ditemukan', server: 'Server', cores: 'inti', detailTitle: 'Detail server', timeRange: 'Rentang waktu', performance: 'Kinerja', read: 'Baca', write: 'Tulis', connectivity: 'Konektivitas', system: 'Informasi sistem', processor: 'Prosesor', usage: 'Penggunaan', mins: 'menit', hrs: 'jam', connecting: 'Menghubungkan', paused: 'Dijeda', disconnected: 'Terputus', resumeLive: 'Lanjutkan koneksi', securityVerification: 'Verifikasi keamanan', notNow: 'Nanti', themeSettings: 'Pengaturan tema', cardDensity: 'Kepadatan kartu', comfortable: 'Standar', compact: 'Ringkas', accentColor: 'Warna aksen', blue: 'Biru', teal: 'Biru kehijauan', indigo: 'Nila', loadingServer: 'Memuat server…' },
+  fr: { overview: 'Vue d’ensemble', serverMonitoring: 'Surveillance des serveurs', serverOverview: 'Vue des serveurs', searchServers: 'Rechercher un serveur', loadingServers: 'Chargement des serveurs…', noMatches: 'Aucun serveur trouvé', server: 'Serveur', cores: 'cœurs', detailTitle: 'Détails du serveur', timeRange: 'Période', performance: 'Performances', read: 'Lecture', write: 'Écriture', connectivity: 'Connectivité', system: 'Informations système', processor: 'Processeur', usage: 'Utilisation', mins: 'min', hrs: 'h', connecting: 'Connexion', paused: 'En pause', disconnected: 'Déconnecté', resumeLive: 'Reprendre la connexion', securityVerification: 'Vérification de sécurité', notNow: 'Plus tard', themeSettings: 'Paramètres du thème', cardDensity: 'Densité des cartes', comfortable: 'Standard', compact: 'Compacte', accentColor: 'Couleur d’accent', blue: 'Bleu', teal: 'Sarcelle', indigo: 'Indigo', loadingServer: 'Chargement du serveur…' },
+  es: { overview: 'Resumen', serverMonitoring: 'Monitorización de servidores', serverOverview: 'Resumen de servidores', searchServers: 'Buscar servidores', loadingServers: 'Cargando servidores…', noMatches: 'No se encontraron servidores', server: 'Servidor', cores: 'núcleos', detailTitle: 'Detalles del servidor', timeRange: 'Intervalo de tiempo', performance: 'Rendimiento', read: 'Lectura', write: 'Escritura', connectivity: 'Conectividad', system: 'Información del sistema', processor: 'Procesador', usage: 'Uso', mins: 'min', hrs: 'h', connecting: 'Conectando', paused: 'Pausado', disconnected: 'Desconectado', resumeLive: 'Reanudar conexión', securityVerification: 'Verificación de seguridad', notNow: 'Ahora no', themeSettings: 'Ajustes del tema', cardDensity: 'Densidad de tarjetas', comfortable: 'Estándar', compact: 'Compacta', accentColor: 'Color de acento', blue: 'Azul', teal: 'Verde azulado', indigo: 'Índigo', loadingServer: 'Cargando servidor…' }
+}
+
+function resolveLanguage(preference) {
+  const language = String(preference === 'auto' || !preference ? navigator.language : preference).toLowerCase()
+  if (/^zh-(tw|hk|mo|hant)/.test(language)) return 'zh-TW'
+  const base = language.split('-')[0]
+  return locales[base] ? base : 'en'
+}
+
+export function useI18n() {
+  const language = computed(() => resolveLanguage(monitor.config.value?.default_language))
+  const t = computed(() => ({ ...additions.en, ...en, ...locales[language.value], ...additions[language.value] }))
+  return { language, t }
+}

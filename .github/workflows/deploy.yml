@@ -1,0 +1,62 @@
+name: Build and publish Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-dist
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build theme
+        run: npm run build
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          TITLE: ${{ secrets.TITLE }}
+          BACKGROUND_IMAGE: ${{ secrets.BACKGROUND_IMAGE }}
+          CSP_API: ${{ secrets.CSP_API }}
+          CSP_STATIC: ${{ secrets.CSP_STATIC }}
+
+      - name: Append build to dist branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish_dir="$RUNNER_TEMP/cfsm-pages"
+          source_subject="$(git log -1 --format=%s "$GITHUB_SHA")"
+
+          if git ls-remote --exit-code --heads origin dist >/dev/null; then
+            git fetch origin dist:refs/remotes/origin/dist
+            git worktree add -b dist "$publish_dir" origin/dist
+          else
+            git worktree add --detach "$publish_dir" "$GITHUB_SHA"
+            git -C "$publish_dir" switch --orphan dist
+          fi
+
+          rsync -a --delete --exclude=.git dist/ "$publish_dir/"
+          git -C "$publish_dir" config user.name "github-actions[bot]"
+          git -C "$publish_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$publish_dir" add -A
+          git -C "$publish_dir" commit --allow-empty -m "$source_subject"
+          git -C "$publish_dir" push origin HEAD:dist
